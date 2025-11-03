@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Accesso protetto</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 40px; background-color:#f0f0f0; }
+    .box { max-width:400px; margin:auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1); }
+    input { width:100%; padding:10px; font-size:16px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px; }
+    button { padding:10px 16px; font-size:16px; border:none; border-radius:4px; background-color:#28a745; color:white; cursor:pointer; }
+    button:hover { background-color:#218838; }
+    #msg { margin-top:12px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Inserisci la chiave</h2>
+    <input id="key" type="password" placeholder="Inserisci la chiave in maiuscolo">
+    <button id="submit">Invia</button>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    // ====== CONFIG: non serve modificare ======
+    const CORRECT_KEY = "BESTIAL";                      
+    const REDIRECT_URL = "https://www.bestialbyrosi.com/";  
+    const OPEN_IN_NEW_TAB = false;                     
+    // ==================================
+
+    const input = document.getElementById('key');
+    const btn = document.getElementById('submit');
+    const msg = document.getElementById('msg');
+
+    let attempts = 0;
+    const MAX_ATTEMPTS = 6;
+
+    btn.addEventListener('click', tryKey);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') tryKey(); });
+
+    function tryKey(){
+      const value = input.value;
+      if (!value) { msg.textContent = "Inserisci una chiave."; msg.style.color = "orange"; return; }
+      attempts++;
+      if (attempts > MAX_ATTEMPTS) {
+        msg.textContent = "Troppi tentativi. Riprova più tardi.";
+        msg.style.color = "red";
+        input.disabled = true;
+        btn.disabled = true;
+        return;
+      }
+      if (value === CORRECT_KEY) {
+        msg.textContent = "Accesso consentito";
+        msg.style.color = "green";
+        setTimeout(() => {
+          if (OPEN_IN_NEW_TAB) window.open(REDIRECT_URL, '_blank');
+          else window.location.href = REDIRECT_URL;
+        }, 400);
+      } else {
+        msg.textContent = `Chiave errata (${attempts}/${MAX_ATTEMPTS})`;
+        msg.style.color = "red";
+        input.value = "";
+      }
+    }
+  </script>
+</body>
+</html>
